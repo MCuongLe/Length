@@ -72,6 +72,11 @@
         font-weight:600;color:var(--ink-2);cursor:pointer;min-height:40px}
   .chip:hover{border-color:var(--brand);color:var(--brand)}
   .chip[aria-pressed="true"]{background:var(--brand-050);border-color:var(--brand);color:var(--brand)}
+  .chip .n{font-weight:600;font-size:12px;color:var(--ink-3);margin-left:6px}
+  .chip.learned{border-color:#BFD9CE;background:var(--brand-050);color:var(--brand)}
+  .chip.learned .n{color:var(--brand-600)}
+  .chip.pinned::before{content:"★";margin-right:5px;color:var(--brand)}
+  .chiplabel{font-size:12px;color:var(--ink-3);margin:10px 0 0}
 
   /* ---------- Buttons ---------- */
   .btn{
@@ -97,7 +102,7 @@
   @media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
   .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
   .kpi .k{font-size:12px;color:var(--ink-3);margin:0}
-  .kpi .v{font-size:19px;font-weight:700;margin:3px 0 0;word-break:break-all}
+  .kpi .v{font-size:19px;font-weight:700;margin:3px 0 0;word-break:normal;overflow-wrap:anywhere}
   .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
   .badge.ok{background:var(--ok-bg);color:var(--ok)}
   .badge.ng{background:var(--ng-bg);color:var(--ng)}
@@ -181,12 +186,14 @@
           <input id="i-core" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 22">
           <select id="u-core" class="unit"><option value="g">g</option><option value="kg">kg</option></select>
         </div>
+        <p class="chiplabel" id="lbl-core">Gợi ý</p>
         <div class="chips" id="chips-core"></div>
       </div>
 
       <div>
         <label class="f" for="i-tex">4. Số Tex <span class="hint">(g / 1.000 m)</span></label>
         <input id="i-tex" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 27">
+        <p class="chiplabel" id="lbl-tex">Gợi ý</p>
         <div class="chips" id="chips-tex"></div>
       </div>
 
@@ -289,19 +296,52 @@
   </div>
 
   <div class="card">
-    <h2>Nút bấm nhanh (gợi ý nhập 1 chạm)</h2>
-    <p class="sub">Danh sách cách nhau bằng dấu phẩy. Hiện thành nút bấm ở màn Tính để khỏi gõ tay.</p>
+    <h2>Gợi ý nhập nhanh — tự học theo tần suất</h2>
+    <p class="sub">Mỗi lần bạn tính và lưu, tool đếm giá trị Tex và khối lượng lõi bạn dùng. Giá trị dùng nhiều nhất tự nhảy lên đầu hàng nút gợi ý ở màn Tính. Ghim ★ để giữ một giá trị luôn ở đầu.</p>
+
     <div class="grid c2">
       <div>
-        <label class="f" for="c-texlist">Tex hay dùng</label>
-        <input id="c-texlist" type="text" value="18, 21, 24, 27, 30, 40, 60, 80, 105">
+        <h2 style="font-size:14px;margin-bottom:8px">Số Tex đã dùng</h2>
+        <div class="tablewrap">
+          <table style="min-width:0">
+            <thead><tr><th>Tex</th><th class="num">Số lần</th><th>Gần nhất</th><th></th></tr></thead>
+            <tbody id="tbody-stat-tex"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="stat-tex-empty" style="padding:16px">Chưa có lịch sử — đang hiện danh sách khởi tạo.</div>
       </div>
       <div>
-        <label class="f" for="c-corelist">Khối lượng lõi hay dùng (g)</label>
-        <input id="c-corelist" type="text" value="8, 12, 18, 22, 30, 45">
+        <h2 style="font-size:14px;margin-bottom:8px">Khối lượng lõi đã dùng (g)</h2>
+        <div class="tablewrap">
+          <table style="min-width:0">
+            <thead><tr><th>Lõi (g)</th><th class="num">Số lần</th><th>Gần nhất</th><th></th></tr></thead>
+            <tbody id="tbody-stat-core"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="stat-core-empty" style="padding:16px">Chưa có lịch sử — đang hiện danh sách khởi tạo.</div>
       </div>
     </div>
-    <div class="btnbar"><button class="btn ghost sm" id="btn-applycfg">Áp dụng</button></div>
+
+    <div class="btnbar">
+      <button class="btn ghost sm" id="btn-resetstats">Xoá lịch sử gợi ý</button>
+      <button class="btn ghost sm" id="btn-toggleseed">Sửa danh sách khởi tạo</button>
+    </div>
+
+    <div id="seedbox" class="hidden" style="margin-top:14px">
+      <p class="sub">Danh sách khởi tạo chỉ dùng để lấp chỗ trống khi chưa đủ lịch sử. Cách nhau bằng dấu phẩy.</p>
+      <div class="grid c2">
+        <div>
+          <label class="f" for="c-texlist">Tex khởi tạo</label>
+          <input id="c-texlist" type="text" value="18, 21, 24, 27, 30, 40, 60, 80, 105">
+        </div>
+        <div>
+          <label class="f" for="c-corelist">Khối lượng lõi khởi tạo (g)</label>
+          <input id="c-corelist" type="text" value="8, 12, 18, 22, 30, 45">
+        </div>
+      </div>
+    </div>
+
+    <div class="btnbar"><button class="btn ghost sm" id="btn-applycfg">Áp dụng cấu hình</button></div>
   </div>
 </section>
 
@@ -384,8 +424,66 @@
   var LOG  = [];
   var LAST = null;
   var SEQ  = 0;
+  var CHIP_MAX = 6;
+  /* STATS: tần suất giá trị người dùng thực sự nhập. {"27":{n:5,last:"...",pin:false}} */
+  var STATS = { tex:{}, core:{} };
+  var LAST_COUNTED = { tex:null, core:null };
+  var STORE_KEY = "mastige.chi.tex.stats.v1";
 
   var $ = function(id){ return document.getElementById(id); };
+
+  /* --- Lưu/đọc lịch sử gợi ý. Có thì tốt, không có vẫn chạy (memory-only). --- */
+  function saveStats(){
+    try{ window.localStorage.setItem(STORE_KEY, JSON.stringify({stats:STATS, cfg:CFG})); }catch(e){}
+  }
+  function loadStats(){
+    try{
+      var raw = window.localStorage.getItem(STORE_KEY);
+      if(!raw) return false;
+      var d = JSON.parse(raw);
+      if(d && d.stats && d.stats.tex && d.stats.core){ STATS = d.stats; }
+      if(d && d.cfg){ for(var k in d.cfg){ if(CFG.hasOwnProperty(k)) CFG[k]=d.cfg[k]; } }
+      return true;
+    }catch(e){ return false; }
+  }
+
+  /* --- Ghi nhận 1 lần dùng giá trị --- */
+  function bump(kind, value, weight){
+    if(!isFinite(value) || value<=0) return;
+    var key = String(+value.toFixed(3));
+    var s = STATS[kind][key] || (STATS[kind][key] = {n:0, last:"", pin:false});
+    s.n += (weight||1);
+    s.last = stamp();
+    saveStats();
+  }
+  /* Đếm khi bấm Tính, nhưng chỉ đếm 1 lần cho mỗi giá trị liên tiếp giống nhau */
+  function bumpOnCalc(kind, value){
+    if(!isFinite(value) || value<=0) return;
+    var key = String(+value.toFixed(3));
+    if(LAST_COUNTED[kind]===key) return;
+    LAST_COUNTED[kind]=key;
+    bump(kind, value, 1);
+  }
+
+  /* --- Xếp hạng gợi ý: ghim → số lần dùng → gần nhất → danh sách khởi tạo --- */
+  function ranked(kind, seed){
+    var items = Object.keys(STATS[kind]).map(function(k){
+      var s = STATS[kind][k];
+      return {v:parseFloat(k), n:s.n, last:s.last||"", pin:!!s.pin, learned:true};
+    });
+    items.sort(function(a,b){
+      if(a.pin!==b.pin) return a.pin? -1:1;
+      if(b.n!==a.n) return b.n-a.n;
+      return a.last<b.last? 1:-1;
+    });
+    var out = items.slice(0, CHIP_MAX);
+    var have = {};
+    out.forEach(function(o){ have[o.v]=1; });
+    for(var i=0;i<seed.length && out.length<CHIP_MAX;i++){
+      if(!have[seed[i]]){ out.push({v:seed[i], n:0, last:"", pin:false, learned:false}); have[seed[i]]=1; }
+    }
+    return out;
+  }
 
   function nf(v, d){
     if(!isFinite(v)) return "—";
@@ -478,10 +576,10 @@
     }else{
       $("r-mm-total").innerHTML = nf(r.lenTotalMm,0)+'<small>mm</small>';
       $("r-alt-total").textContent = "= "+nf(r.lenTotalM,0)+" m  =  "+nf(r.lenTotalM/1000,2)+" km";
-      $("r-mm-cone").textContent  = nf(r.lenConeMm,0)+" mm";
-      $("r-m-cone").textContent   = nf(r.lenConeM,1)+" m";
-      $("r-net").textContent      = nf(r.netG,0)+" g";
-      $("r-net-cone").textContent = nf(r.netPerConeG,1)+" g";
+      $("r-mm-cone").textContent  = nf(r.lenConeMm,0)+" mm";
+      $("r-m-cone").textContent   = nf(r.lenConeM,1)+" m";
+      $("r-net").textContent      = nf(r.netG,0)+" g";
+      $("r-net-cone").textContent = nf(r.netPerConeG,1)+" g";
     }
 
     var cls = j.verdict==="OK"?"ok":(j.verdict==="NG"?"ng":"warn");
@@ -555,17 +653,59 @@
 
   /* ---------------- Chips ---------------- */
   function buildChips(){
-    var ct=$("chips-tex"); ct.innerHTML="";
-    CFG.texList.forEach(function(t){
-      var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent="Tex "+t;
-      b.addEventListener("click", function(){ $("i-tex").value=t; render(); });
-      ct.appendChild(b);
+    fill("tex",  ranked("tex", CFG.texList),  $("chips-tex"),  $("lbl-tex"),  function(v){
+      $("i-tex").value=v;
+    }, function(v){ return "Tex "+v; });
+
+    fill("core", ranked("core", CFG.coreList), $("chips-core"), $("lbl-core"), function(v){
+      $("i-core").value=v; $("u-core").value="g";
+    }, function(v){ return v+" g"; });
+
+    function fill(kind, list, box, lbl, apply, label){
+      box.innerHTML="";
+      var anyLearned=false;
+      list.forEach(function(it){
+        var b=document.createElement("button"); b.type="button";
+        b.className="chip"+(it.learned?" learned":"")+(it.pin?" pinned":"");
+        b.innerHTML = label(it.v) + (it.n>0 ? '<span class="n">'+it.n+'×</span>' : '');
+        b.title = it.n>0 ? ("Bạn đã dùng "+it.n+" lần, gần nhất "+it.last) : "Giá trị khởi tạo";
+        b.addEventListener("click", function(){ apply(it.v); render(); });
+        box.appendChild(b);
+        if(it.learned) anyLearned=true;
+      });
+      lbl.textContent = anyLearned ? "Gợi ý — xếp theo giá trị bạn nhập nhiều nhất" : "Gợi ý (chưa có lịch sử — danh sách khởi tạo)";
+    }
+  }
+
+  function renderStats(){
+    ["tex","core"].forEach(function(kind){
+      var tb=$("tbody-stat-"+kind); tb.innerHTML="";
+      var keys=Object.keys(STATS[kind]);
+      $("stat-"+kind+"-empty").classList.toggle("hidden", keys.length>0);
+      keys.map(function(k){ var s=STATS[kind][k]; return {v:parseFloat(k),n:s.n,last:s.last,pin:!!s.pin}; })
+        .sort(function(a,b){ if(a.pin!==b.pin) return a.pin?-1:1; return b.n-a.n; })
+        .forEach(function(it){
+          var tr=document.createElement("tr");
+          tr.innerHTML = "<td>"+(it.pin?"★ ":"")+it.v+"</td>"+
+            '<td class="num">'+it.n+"</td><td>"+(it.last||"—")+"</td>"+
+            '<td style="white-space:nowrap">'+
+            '<button class="btn ghost sm" data-pin="'+kind+'|'+it.v+'">'+(it.pin?"Bỏ ghim":"Ghim")+'</button> '+
+            '<button class="btn ghost sm" data-rm="'+kind+'|'+it.v+'">Xoá</button></td>';
+          tb.appendChild(tr);
+        });
     });
-    var cc=$("chips-core"); cc.innerHTML="";
-    CFG.coreList.forEach(function(t){
-      var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t+" g";
-      b.addEventListener("click", function(){ $("i-core").value=t; $("u-core").value="g"; render(); });
-      cc.appendChild(b);
+    document.querySelectorAll("[data-pin]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p=b.getAttribute("data-pin").split("|"), s=STATS[p[0]][String(+parseFloat(p[1]).toFixed(3))];
+        if(s){ s.pin=!s.pin; saveStats(); renderStats(); buildChips(); toast(s.pin?"Đã ghim":"Đã bỏ ghim"); }
+      });
+    });
+    document.querySelectorAll("[data-rm]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var p=b.getAttribute("data-rm").split("|");
+        delete STATS[p[0]][String(+parseFloat(p[1]).toFixed(3))];
+        saveStats(); renderStats(); buildChips(); toast("Đã xoá khỏi gợi ý");
+      });
     });
   }
 
@@ -657,6 +797,11 @@
   $("btn-calc").addEventListener("click", function(){
     render();
     if(!LAST){ toast("Còn thiếu số liệu"); return; }
+    if(!LAST.jud.errs.length){
+      bumpOnCalc("tex", LAST.res.tex);
+      bumpOnCalc("core", LAST.res.coreG);
+      buildChips(); renderStats();
+    }
     $("card-result").scrollIntoView({behavior:"smooth", block:"start"});
   });
 
@@ -686,6 +831,11 @@
       lenConeMm:r.lenConeMm, lenTotalMm:r.lenTotalMm, lenTotalM:r.lenTotalM,
       verdict:LAST.jud.verdict
     });
+    /* Đếm 1 lần cho mỗi lô: nếu đã đếm ở bước bấm Tính thì không đếm lại */
+    bumpOnCalc("tex", r.tex);
+    bumpOnCalc("core", r.coreG);
+    LAST_COUNTED.tex=null; LAST_COUNTED.core=null;
+    buildChips(); renderStats();
     addLog("Lưu lô", id+(LAST.inp.code? " · "+LAST.inp.code:"")+" · "+nf(r.lenTotalMm,0)+" mm");
     renderLots(); toast("Đã lưu "+id);
   });
@@ -723,8 +873,8 @@
 
   $("btn-json").addEventListener("click", function(){
     download("backup_chi_"+stamp().replace(/[: ]/g,"-")+".json",
-      JSON.stringify({cfg:CFG, lots:LOTS, seq:SEQ}, null, 2), "application/json");
-    addLog("Xuất JSON", LOTS.length+" lô");
+      JSON.stringify({cfg:CFG, lots:LOTS, seq:SEQ, stats:STATS}, null, 2), "application/json");
+    addLog("Xuất JSON", LOTS.length+" lô + lịch sử gợi ý");
   });
 
   $("file-json").addEventListener("change", function(e){
@@ -733,8 +883,10 @@
     fr.onload=function(){
       try{
         var d=JSON.parse(fr.result);
-        if(d.cfg) { CFG=d.cfg; loadCfgToForm(); buildChips(); }
+        if(d.cfg) { CFG=d.cfg; loadCfgToForm(); }
+        if(d.stats && d.stats.tex && d.stats.core){ STATS=d.stats; }
         if(d.lots){ LOTS=d.lots; SEQ=d.seq||LOTS.length; renderLots(); }
+        saveStats(); buildChips(); renderStats();
         addLog("Nạp JSON", f.name); toast("Đã nạp "+(d.lots?d.lots.length:0)+" lô");
       }catch(err){ toast("File không đọc được"); }
     };
@@ -763,12 +915,26 @@
     var tl=parseList($("c-texlist").value), cl=parseList($("c-corelist").value);
     if(tl.length) CFG.texList=tl;
     if(cl.length) CFG.coreList=cl;
+    saveStats();
     buildChips(); addLog("Sửa cấu hình","Tex "+CFG.texMin+"–"+CFG.texMax+" · lõi ≤"+CFG.corePct+"%");
     toast("Đã áp dụng"); render();
   });
 
+  $("btn-toggleseed").addEventListener("click", function(){
+    $("seedbox").classList.toggle("hidden");
+  });
+
+  $("btn-resetstats").addEventListener("click", function(){
+    var n=Object.keys(STATS.tex).length+Object.keys(STATS.core).length;
+    if(!n){ toast("Chưa có lịch sử"); return; }
+    STATS={tex:{},core:{}}; LAST_COUNTED={tex:null,core:null};
+    saveStats(); buildChips(); renderStats();
+    addLog("Xoá lịch sử gợi ý", n+" giá trị"); toast("Đã xoá lịch sử gợi ý");
+  });
+
   /* ---------------- Boot ---------------- */
-  buildChips(); loadCfgToForm(); renderLots(); renderLog(); renderLinks(); route();
+  loadStats();
+  buildChips(); loadCfgToForm(); renderStats(); renderLots(); renderLog(); renderLinks(); route();
 })();
 </script>
 </body>
