@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tính chiều dài chỉ (mm) theo Tex — Mastige Factory</title>
+<style>
+  :root{
+    --brand:#005F41;
+    --brand-600:#00744F;
+    --brand-050:#EAF3EF;
+    --ink:#14201B;
+    --ink-2:#4A5A53;
+    --ink-3:#7C8A84;
+    --line:#E3E8E5;
+    --bg:#F6F8F7;
+    --card:#FFFFFF;
+    --ok:#0E7A4F;
+    --ok-bg:#E7F5EE;
+    --ng:#B3261E;
+    --ng-bg:#FCEBEA;
+    --warn:#8A5A00;
+    --warn-bg:#FFF4DF;
+    --r:16px;
+    --shadow:0 1px 2px rgba(20,32,27,.05), 0 8px 24px rgba(20,32,27,.06);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+    background:var(--bg); color:var(--ink); font-size:16px; line-height:1.5;
+    padding-bottom:96px;
+  }
+  a{color:var(--brand);}
+  .wrap{max-width:1180px;margin:0 auto;padding:0 16px}
+
+  /* ---------- Header ---------- */
+  header.top{
+    background:var(--brand); color:#fff; padding:18px 0 14px;
+    position:sticky; top:0; z-index:40;
+  }
+  header.top h1{margin:0;font-size:18px;font-weight:700;letter-spacing:.2px}
+  header.top p{margin:2px 0 0;font-size:13px;opacity:.85}
+  nav.tabs{display:flex;gap:6px;overflow-x:auto;margin-top:12px;padding-bottom:2px;scrollbar-width:none}
+  nav.tabs::-webkit-scrollbar{display:none}
+  nav.tabs button{
+    flex:0 0 auto;border:0;border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;
+    background:rgba(255,255,255,.14);color:#fff;cursor:pointer;min-height:40px;
+  }
+  nav.tabs button[aria-current="page"]{background:#fff;color:var(--brand)}
+
+  /* ---------- Cards ---------- */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:18px;margin:16px 0}
+  .card h2{margin:0 0 4px;font-size:16px;font-weight:700}
+  .card .sub{margin:0 0 14px;font-size:13px;color:var(--ink-3)}
+  .grid{display:grid;gap:14px;grid-template-columns:1fr}
+  @media(min-width:720px){ .grid.c2{grid-template-columns:1fr 1fr} .grid.c3{grid-template-columns:repeat(3,1fr)} }
+  @media(min-width:1024px){ .grid.c4{grid-template-columns:repeat(4,1fr)} }
+
+  /* ---------- Form ---------- */
+  label.f{display:block;font-size:13px;font-weight:600;color:var(--ink-2);margin-bottom:6px}
+  label.f .hint{font-weight:500;color:var(--ink-3)}
+  .inputrow{display:flex;gap:8px}
+  input[type=text],input[type=number],select{
+    width:100%;min-height:52px;border:1.5px solid var(--line);border-radius:12px;background:#fff;
+    padding:12px 14px;font-size:17px;color:var(--ink);font-family:inherit;
+  }
+  input:focus,select:focus{outline:0;border-color:var(--brand);box-shadow:0 0 0 3px var(--brand-050)}
+  select.unit{width:104px;min-width:104px;font-size:15px;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  .chip{border:1.5px solid var(--line);background:#fff;border-radius:999px;padding:8px 14px;font-size:14px;
+        font-weight:600;color:var(--ink-2);cursor:pointer;min-height:40px}
+  .chip:hover{border-color:var(--brand);color:var(--brand)}
+  .chip[aria-pressed="true"]{background:var(--brand-050);border-color:var(--brand);color:var(--brand)}
+
+  /* ---------- Buttons ---------- */
+  .btn{
+    border:0;border-radius:999px;min-height:52px;padding:14px 24px;font-size:16px;font-weight:700;
+    cursor:pointer;font-family:inherit;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  }
+  .btn.primary{background:var(--brand);color:#fff;width:100%}
+  .btn.primary:active{background:var(--brand-600)}
+  .btn.ghost{background:#fff;color:var(--brand);border:1.5px solid var(--line)}
+  .btn.sm{min-height:42px;padding:9px 16px;font-size:14px}
+  .btn:disabled{opacity:.45;cursor:not-allowed}
+  .btnbar{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+
+  /* ---------- Result ---------- */
+  .hero{
+    background:linear-gradient(160deg,#00694A,#004E36);color:#fff;border-radius:var(--r);padding:20px;margin-top:4px;
+  }
+  .hero .lbl{font-size:13px;opacity:.85;margin:0}
+  .hero .big{font-size:34px;font-weight:800;letter-spacing:-.5px;margin:4px 0 0;word-break:break-all}
+  .hero .big small{font-size:16px;font-weight:600;opacity:.8;margin-left:6px}
+  .hero .alt{margin:8px 0 0;font-size:14px;opacity:.9}
+  .kpis{display:grid;gap:10px;grid-template-columns:1fr 1fr;margin-top:14px}
+  @media(min-width:720px){.kpis{grid-template-columns:repeat(4,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .kpi .k{font-size:12px;color:var(--ink-3);margin:0}
+  .kpi .v{font-size:19px;font-weight:700;margin:3px 0 0;word-break:break-all}
+  .badge{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:700}
+  .badge.ok{background:var(--ok-bg);color:var(--ok)}
+  .badge.ng{background:var(--ng-bg);color:var(--ng)}
+  .badge.warn{background:var(--warn-bg);color:var(--warn)}
+  .msg{border-radius:12px;padding:12px 14px;font-size:14px;margin-top:10px}
+  .msg.ng{background:var(--ng-bg);color:var(--ng)}
+  .msg.warn{background:var(--warn-bg);color:var(--warn)}
+  .msg.ok{background:var(--ok-bg);color:var(--ok)}
+  .msg ul{margin:6px 0 0 18px;padding:0}
+
+  /* ---------- Table ---------- */
+  .tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{border-collapse:collapse;width:100%;font-size:14px;min-width:760px;background:#fff}
+  th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{background:#F2F6F4;font-size:12px;text-transform:uppercase;letter-spacing:.4px;color:var(--ink-2);position:sticky;top:0}
+  tbody tr:last-child td{border-bottom:0}
+  tbody tr:hover{background:#FAFCFB}
+  td.num{text-align:right;font-variant-numeric:tabular-nums}
+  .empty{padding:28px;text-align:center;color:var(--ink-3);font-size:14px}
+  code.mono{background:#F2F6F4;border-radius:6px;padding:2px 6px;font-size:13px}
+  .formula{background:#F2F6F4;border-radius:12px;padding:14px;font-size:14px;line-height:1.9;color:var(--ink-2)}
+  .formula b{color:var(--ink)}
+
+  /* ---------- Sticky action (mobile) ---------- */
+  .sticky{
+    position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.94);backdrop-filter:blur(8px);
+    border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:50;
+  }
+  .sticky .wrap{padding:0}
+  .toast{
+    position:fixed;left:50%;transform:translateX(-50%);bottom:88px;background:var(--ink);color:#fff;
+    padding:12px 18px;border-radius:999px;font-size:14px;font-weight:600;z-index:80;opacity:0;pointer-events:none;
+    transition:opacity .2s
+  }
+  .toast.show{opacity:1}
+  .hidden{display:none!important}
+  .foot{color:var(--ink-3);font-size:12px;text-align:center;margin:18px 0 8px}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <h1>Tính chiều dài chỉ (mm) theo Tex</h1>
+    <p>Mastige Factory · Hasaki Vietnam — nhập 4 số, ra chiều dài mm</p>
+    <nav class="tabs" id="tabs">
+      <button data-route="/tinh" aria-current="page">Tính</button>
+      <button data-route="/lo">Danh sách lô</button>
+      <button data-route="/cauhinh">Cấu hình &amp; Rule</button>
+      <button data-route="/ketnoi">Công thức &amp; Deep-link</button>
+      <button data-route="/nhatky">Nhật ký</button>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+
+<!-- ============ VIEW: TÍNH ============ -->
+<section id="view-tinh">
+  <div class="card">
+    <h2>Bước 1 — Nhập số đo của lô chỉ</h2>
+    <p class="sub">Cân cả lô (gồm lõi), đếm số cuộn, cân 1 lõi rỗng, đọc Tex trên nhãn.</p>
+
+    <div class="grid c2">
+      <div>
+        <label class="f" for="i-gross">1. Khối lượng tổng cả lô <span class="hint">(đã gồm lõi)</span></label>
+        <div class="inputrow">
+          <input id="i-gross" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 12.5">
+          <select id="u-gross" class="unit"><option value="kg">kg</option><option value="g">g</option></select>
+        </div>
+      </div>
+
+      <div>
+        <label class="f" for="i-cones">2. Số lượng cuộn <span class="hint">(cuộn)</span></label>
+        <input id="i-cones" type="number" inputmode="numeric" step="1" min="1" placeholder="VD: 100">
+      </div>
+
+      <div>
+        <label class="f" for="i-core">3. Khối lượng lõi <span class="hint">(1 lõi rỗng)</span></label>
+        <div class="inputrow">
+          <input id="i-core" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 22">
+          <select id="u-core" class="unit"><option value="g">g</option><option value="kg">kg</option></select>
+        </div>
+        <div class="chips" id="chips-core"></div>
+      </div>
+
+      <div>
+        <label class="f" for="i-tex">4. Số Tex <span class="hint">(g / 1.000 m)</span></label>
+        <input id="i-tex" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 27">
+        <div class="chips" id="chips-tex"></div>
+      </div>
+
+      <div>
+        <label class="f" for="i-code">Mã lô / PO / mã chỉ <span class="hint">(không bắt buộc)</span></label>
+        <input id="i-code" type="text" placeholder="VD: PO-2608 / Tiger 40/2 đen">
+      </div>
+
+      <div>
+        <label class="f" for="i-pic">Người kiểm <span class="hint">(không bắt buộc)</span></label>
+        <input id="i-pic" type="text" placeholder="VD: Kho NPL - Hạnh">
+      </div>
+    </div>
+
+    <div class="btnbar">
+      <button class="btn ghost sm" id="btn-clear">Xoá trắng</button>
+      <button class="btn ghost sm" id="btn-demo">Điền số mẫu</button>
+    </div>
+  </div>
+
+  <div class="card" id="card-result">
+    <h2>Bước 2 — Kết quả</h2>
+    <p class="sub" id="result-sub">Nhập đủ 4 số ở trên, kết quả hiện ngay tại đây.</p>
+
+    <div id="result-body" class="hidden">
+      <div class="hero">
+        <p class="lbl">TỔNG CHIỀU DÀI CẢ LÔ</p>
+        <p class="big" id="r-mm-total">—<small>mm</small></p>
+        <p class="alt" id="r-alt-total">—</p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><p class="k">Chiều dài / 1 cuộn</p><p class="v" id="r-mm-cone">—</p></div>
+        <div class="kpi"><p class="k">Mét / 1 cuộn</p><p class="v" id="r-m-cone">—</p></div>
+        <div class="kpi"><p class="k">Chỉ tịnh cả lô (net)</p><p class="v" id="r-net">—</p></div>
+        <div class="kpi"><p class="k">Chỉ tịnh / 1 cuộn</p><p class="v" id="r-net-cone">—</p></div>
+      </div>
+
+      <div id="r-verdict" style="margin-top:14px"></div>
+      <div id="r-msgs"></div>
+
+      <div class="btnbar">
+        <button class="btn ghost sm" id="btn-save">Lưu vào danh sách lô</button>
+        <button class="btn ghost sm" id="btn-copylink">Copy deep-link</button>
+        <button class="btn ghost sm" id="btn-copyresult">Copy kết quả</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ VIEW: DANH SÁCH LÔ ============ -->
+<section id="view-lo" class="hidden">
+  <div class="card">
+    <h2>Danh sách lô đã tính</h2>
+    <p class="sub">Mỗi lần bấm “Lưu vào danh sách lô” là 1 bản ghi. Dữ liệu nằm trong phiên làm việc — xuất CSV/JSON để lưu lâu dài.</p>
+    <div class="btnbar" style="margin-top:0;margin-bottom:14px">
+      <button class="btn ghost sm" id="btn-csv">Xuất CSV</button>
+      <button class="btn ghost sm" id="btn-json">Xuất JSON (backup)</button>
+      <label class="btn ghost sm" for="file-json" style="cursor:pointer">Nạp lại JSON</label>
+      <input id="file-json" type="file" accept=".json" class="hidden">
+      <button class="btn ghost sm" id="btn-wipe">Xoá hết</button>
+    </div>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Thời gian</th><th>Mã lô</th><th class="num">Gross (g)</th><th class="num">Cuộn</th>
+          <th class="num">Lõi (g)</th><th class="num">Tex</th><th class="num">Net (g)</th>
+          <th class="num">mm / cuộn</th><th class="num">mm tổng</th><th>Kết luận</th><th>Người kiểm</th><th></th>
+        </tr></thead>
+        <tbody id="tbody-lo"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="lo-empty">Chưa có lô nào được lưu.</div>
+  </div>
+</section>
+
+<!-- ============ VIEW: CẤU HÌNH ============ -->
+<section id="view-cauhinh" class="hidden">
+  <div class="card">
+    <h2>Ngưỡng kiểm soát (Rule)</h2>
+    <p class="sub">Hệ thống tự chấm OK / NG theo các ngưỡng này. Sửa theo chuẩn nội bộ của kho NPL.</p>
+    <div class="grid c2">
+      <div>
+        <label class="f" for="c-texmin">Tex hợp lệ — tối thiểu</label>
+        <input id="c-texmin" type="number" step="any" value="5">
+      </div>
+      <div>
+        <label class="f" for="c-texmax">Tex hợp lệ — tối đa</label>
+        <input id="c-texmax" type="number" step="any" value="200">
+      </div>
+      <div>
+        <label class="f" for="c-corepct">Cảnh báo khi lõi chiếm &gt; % khối lượng tổng</label>
+        <input id="c-corepct" type="number" step="any" value="60">
+      </div>
+      <div>
+        <label class="f" for="c-netmin">Cảnh báo khi chỉ tịnh / cuộn &lt; (g)</label>
+        <input id="c-netmin" type="number" step="any" value="1">
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Nút bấm nhanh (gợi ý nhập 1 chạm)</h2>
+    <p class="sub">Danh sách cách nhau bằng dấu phẩy. Hiện thành nút bấm ở màn Tính để khỏi gõ tay.</p>
+    <div class="grid c2">
+      <div>
+        <label class="f" for="c-texlist">Tex hay dùng</label>
+        <input id="c-texlist" type="text" value="18, 21, 24, 27, 30, 40, 60, 80, 105">
+      </div>
+      <div>
+        <label class="f" for="c-corelist">Khối lượng lõi hay dùng (g)</label>
+        <input id="c-corelist" type="text" value="8, 12, 18, 22, 30, 45">
+      </div>
+    </div>
+    <div class="btnbar"><button class="btn ghost sm" id="btn-applycfg">Áp dụng</button></div>
+  </div>
+</section>
+
+<!-- ============ VIEW: CÔNG THỨC & DEEP-LINK ============ -->
+<section id="view-ketnoi" class="hidden">
+  <div class="card">
+    <h2>Công thức chạy ngầm</h2>
+    <p class="sub">Định nghĩa hệ Tex: <b>Tex = số gam của 1.000 mét sợi/chỉ</b> (ISO 1144 — hệ số direct count).</p>
+    <div class="formula">
+      1. <b>Khối lượng lõi cả lô</b> = Số cuộn × Khối lượng 1 lõi<br>
+      2. <b>Chỉ tịnh cả lô (net, g)</b> = Khối lượng tổng (g) − Khối lượng lõi cả lô (g)<br>
+      3. <b>Chiều dài cả lô (m)</b> = Net (g) ÷ Tex × 1.000<br>
+      4. <b>Chiều dài cả lô (mm)</b> = Net (g) ÷ Tex × 1.000.000<br>
+      5. <b>Chiều dài 1 cuộn (mm)</b> = Chiều dài cả lô (mm) ÷ Số cuộn
+    </div>
+    <p class="sub" style="margin-top:12px">Quy đổi đơn vị dùng bên trong: 1 kg = 1.000 g · 1 m = 1.000 mm · 1 km = 1.000.000 mm.</p>
+  </div>
+
+  <div class="card">
+    <h2>Deep-link — mở thẳng vào từng màn / từng lô</h2>
+    <p class="sub">Dán link vào Zalo/email, người nhận mở ra là thấy đúng màn hình, đúng số đã điền.</p>
+    <div class="tablewrap">
+      <table style="min-width:640px">
+        <thead><tr><th>Đường dẫn</th><th>Mở ra</th><th></th></tr></thead>
+        <tbody id="tbody-links"></tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Bộ dữ liệu (Object) của app</h2>
+    <div class="tablewrap">
+      <table style="min-width:680px">
+        <thead><tr><th>Field</th><th>Nguồn giá trị</th><th>Rule</th></tr></thead>
+        <tbody>
+          <tr><td>grossWeightG</td><td>Cân bàn — gõ tay</td><td>&gt; khối lượng lõi cả lô</td></tr>
+          <tr><td>coneCount</td><td>Đếm tay</td><td>số nguyên ≥ 1</td></tr>
+          <tr><td>coreWeightG</td><td>Cân 1 lõi rỗng</td><td>≥ 0; tổng lõi ≤ % ngưỡng của gross</td></tr>
+          <tr><td>tex</td><td>Nhãn cuộn / TDS nhà cung cấp</td><td>trong khoảng Tex min–max</td></tr>
+          <tr><td>lengthTotalMm</td><td>Hệ thống tính</td><td>&gt; 0 thì mới kết luận OK</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="sub" style="margin-top:12px">Mức tự động hoá hiện tại: <b>N3</b> — số liệu gõ tay, hệ thống tính &amp; chấm OK/NG. Lên N4 khi nối cân điện tử / quét nhãn Tex.</p>
+  </div>
+</section>
+
+<!-- ============ VIEW: NHẬT KÝ ============ -->
+<section id="view-nhatky" class="hidden">
+  <div class="card">
+    <h2>Nhật ký thao tác</h2>
+    <p class="sub">Ghi lại mọi lần lưu, xoá, xuất file trong phiên làm việc này.</p>
+    <div class="tablewrap">
+      <table style="min-width:560px">
+        <thead><tr><th>Thời gian</th><th>Thao tác</th><th>Chi tiết</th></tr></thead>
+        <tbody id="tbody-log"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="log-empty">Chưa có thao tác nào.</div>
+  </div>
+</section>
+
+<p class="foot">Mastige Factory · file chạy offline, không gửi dữ liệu đi đâu.</p>
+</main>
+
+<div class="sticky" id="sticky">
+  <div class="wrap"><button class="btn primary" id="btn-calc">Tính chiều dài (mm)</button></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ---------------- State (in-memory only) ---------------- */
+  var CFG = { texMin:5, texMax:200, corePct:60, netMin:1,
+              texList:[18,21,24,27,30,40,60,80,105], coreList:[8,12,18,22,30,45] };
+  var LOTS = [];
+  var LOG  = [];
+  var LAST = null;
+  var SEQ  = 0;
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function nf(v, d){
+    if(!isFinite(v)) return "—";
+    return v.toLocaleString("vi-VN",{minimumFractionDigits:d||0, maximumFractionDigits:d||0});
+  }
+  function toast(t){
+    var el=$("toast"); el.textContent=t; el.classList.add("show");
+    clearTimeout(el._t); el._t=setTimeout(function(){ el.classList.remove("show"); },1800);
+  }
+  function stamp(){
+    var d=new Date(), p=function(n){return (n<10?"0":"")+n;};
+    return d.getFullYear()+"-"+p(d.getMonth()+1)+"-"+p(d.getDate())+" "+p(d.getHours())+":"+p(d.getMinutes())+":"+p(d.getSeconds());
+  }
+  function addLog(act, det){
+    LOG.unshift({t:stamp(), act:act, det:det||""});
+    renderLog();
+  }
+
+  /* ---------------- Core math ---------------- */
+  function compute(inp){
+    var grossG = inp.grossUnit==="kg" ? inp.gross*1000 : inp.gross;
+    var coreG  = inp.coreUnit==="kg"  ? inp.core*1000  : inp.core;
+    var n      = inp.cones;
+    var coreTotalG = coreG * n;
+    var netG   = grossG - coreTotalG;
+    var netPerConeG = n>0 ? netG/n : NaN;
+    var lenTotalM  = inp.tex>0 ? (netG/inp.tex)*1000 : NaN;
+    var lenTotalMm = lenTotalM*1000;
+    var lenConeMm  = n>0 ? lenTotalMm/n : NaN;
+    return {
+      grossG:grossG, coreG:coreG, cones:n, tex:inp.tex,
+      coreTotalG:coreTotalG, netG:netG, netPerConeG:netPerConeG,
+      lenTotalM:lenTotalM, lenTotalMm:lenTotalMm,
+      lenConeMm:lenConeMm, lenConeM:lenConeMm/1000
+    };
+  }
+
+  function judge(r){
+    var errs=[], warns=[];
+    if(!(r.grossG>0))        errs.push("Khối lượng tổng phải lớn hơn 0.");
+    if(!(r.cones>=1) || r.cones!==Math.floor(r.cones)) errs.push("Số cuộn phải là số nguyên từ 1 trở lên.");
+    if(!(r.coreG>=0))        errs.push("Khối lượng lõi không được âm.");
+    if(!(r.tex>0))           errs.push("Số Tex phải lớn hơn 0.");
+    if(r.netG<=0)            errs.push("Chỉ tịnh ≤ 0 g — khối lượng lõi × số cuộn đang lớn hơn hoặc bằng khối lượng tổng. Kiểm tra lại cân lõi hoặc số cuộn.");
+    if(r.tex>0 && (r.tex<CFG.texMin || r.tex>CFG.texMax))
+      warns.push("Tex "+r.tex+" nằm ngoài dải thường dùng ("+CFG.texMin+"–"+CFG.texMax+"). Xác nhận lại nhãn cuộn — có thể đang đọc nhầm Denier hoặc Nm.");
+    if(r.grossG>0 && r.coreTotalG/r.grossG*100 > CFG.corePct)
+      warns.push("Lõi chiếm "+nf(r.coreTotalG/r.grossG*100,1)+"% khối lượng tổng (ngưỡng "+CFG.corePct+"%). Cân lại 1 lõi rỗng cho chắc.");
+    if(r.netG>0 && r.netPerConeG<CFG.netMin)
+      warns.push("Chỉ tịnh mỗi cuộn chỉ "+nf(r.netPerConeG,2)+" g — thấp bất thường.");
+    return {errs:errs, warns:warns, verdict: errs.length? "NG" : (warns.length? "CẢNH BÁO" : "OK")};
+  }
+
+  /* ---------------- Read inputs ---------------- */
+  function readInputs(){
+    return {
+      gross: parseFloat($("i-gross").value),
+      grossUnit: $("u-gross").value,
+      cones: parseFloat($("i-cones").value),
+      core: parseFloat($("i-core").value),
+      coreUnit: $("u-core").value,
+      tex: parseFloat($("i-tex").value),
+      code: $("i-code").value.trim(),
+      pic: $("i-pic").value.trim()
+    };
+  }
+  function filled(i){
+    return isFinite(i.gross) && isFinite(i.cones) && isFinite(i.core) && isFinite(i.tex);
+  }
+
+  /* ---------------- Render result ---------------- */
+  function render(){
+    var i = readInputs();
+    var body=$("result-body"), sub=$("result-sub");
+    if(!filled(i)){
+      body.classList.add("hidden");
+      sub.textContent="Nhập đủ 4 số ở trên, kết quả hiện ngay tại đây.";
+      LAST=null; return;
+    }
+    var r = compute(i), j = judge(r);
+    LAST = {inp:i, res:r, jud:j};
+
+    body.classList.remove("hidden");
+    sub.textContent = (i.code? i.code+" · " : "") + nf(r.cones)+" cuộn · Tex "+r.tex;
+
+    if(j.errs.length){
+      $("r-mm-total").innerHTML = "Không tính được";
+      $("r-alt-total").textContent = "Sửa lại số liệu bên trên.";
+      ["r-mm-cone","r-m-cone","r-net","r-net-cone"].forEach(function(id){ $(id).textContent="—"; });
+    }else{
+      $("r-mm-total").innerHTML = nf(r.lenTotalMm,0)+'<small>mm</small>';
+      $("r-alt-total").textContent = "= "+nf(r.lenTotalM,0)+" m  =  "+nf(r.lenTotalM/1000,2)+" km";
+      $("r-mm-cone").textContent  = nf(r.lenConeMm,0)+" mm";
+      $("r-m-cone").textContent   = nf(r.lenConeM,1)+" m";
+      $("r-net").textContent      = nf(r.netG,0)+" g";
+      $("r-net-cone").textContent = nf(r.netPerConeG,1)+" g";
+    }
+
+    var cls = j.verdict==="OK"?"ok":(j.verdict==="NG"?"ng":"warn");
+    $("r-verdict").innerHTML = '<span class="badge '+cls+'">Kết luận: '+j.verdict+'</span>';
+
+    var html="";
+    if(j.errs.length)  html += '<div class="msg ng"><b>Cần sửa:</b><ul><li>'+j.errs.join("</li><li>")+'</li></ul></div>';
+    if(j.warns.length) html += '<div class="msg warn"><b>Nên kiểm tra lại:</b><ul><li>'+j.warns.join("</li><li>")+'</li></ul></div>';
+    if(!j.errs.length && !j.warns.length) html += '<div class="msg ok">Số liệu hợp lệ, kết quả dùng được để nhập kho / đối chiếu định mức.</div>';
+    $("r-msgs").innerHTML = html;
+
+    $("btn-save").disabled = j.errs.length>0;
+    syncUrl(i);
+  }
+
+  /* ---------------- Deep-link ---------------- */
+  function syncUrl(i){
+    var p=[];
+    if(isFinite(i.gross)) p.push("gross="+i.gross+i.grossUnit);
+    if(isFinite(i.cones)) p.push("cones="+i.cones);
+    if(isFinite(i.core))  p.push("core="+i.core+i.coreUnit);
+    if(isFinite(i.tex))   p.push("tex="+i.tex);
+    if(i.code)            p.push("code="+encodeURIComponent(i.code));
+    var h = "#/tinh" + (p.length? "?"+p.join("&") : "");
+    if(location.hash!==h) history.replaceState(null,"",h);
+  }
+  function parseHash(){
+    var h = location.hash.replace(/^#/,"") || "/tinh";
+    var parts = h.split("?");
+    var q = {};
+    (parts[1]||"").split("&").forEach(function(kv){
+      if(!kv) return; var a=kv.split("="); q[a[0]]=decodeURIComponent(a[1]||"");
+    });
+    return {path:parts[0], q:q};
+  }
+  function applyQuery(q){
+    function num(v){ return parseFloat(String(v).replace(/[a-zA-Z]/g,"")); }
+    function unit(v, d){ return /kg$/i.test(v)?"kg":(/g$/i.test(v)?"g":d); }
+    if(q.gross){ $("i-gross").value=num(q.gross); $("u-gross").value=unit(q.gross,"kg"); }
+    if(q.cones){ $("i-cones").value=num(q.cones); }
+    if(q.core){  $("i-core").value=num(q.core);   $("u-core").value=unit(q.core,"g"); }
+    if(q.tex){   $("i-tex").value=num(q.tex); }
+    if(q.code){  $("i-code").value=q.code; }
+  }
+
+  var VIEWS = ["tinh","lo","cauhinh","ketnoi","nhatky"];
+  function route(){
+    var r = parseHash();
+    var seg = r.path.split("/").filter(Boolean);
+    var name = seg[0]||"tinh";
+    if(VIEWS.indexOf(name)<0) name="tinh";
+    if(name==="tinh") applyQuery(r.q);
+    VIEWS.forEach(function(v){ $("view-"+v).classList.toggle("hidden", v!==name); });
+    Array.prototype.forEach.call($("tabs").children, function(b){
+      if(b.getAttribute("data-route")==="/"+name) b.setAttribute("aria-current","page");
+      else b.removeAttribute("aria-current");
+    });
+    $("sticky").classList.toggle("hidden", name!=="tinh");
+    document.body.style.paddingBottom = name==="tinh" ? "96px" : "24px";
+    if(name==="lo" && seg[1]){
+      var row=document.querySelector('tr[data-id="'+seg[1]+'"]');
+      if(row){ row.style.background="#FFF7D6"; row.scrollIntoView({block:"center"}); }
+    }
+    if(name==="tinh") render();
+    window.scrollTo(0,0);
+  }
+  window.addEventListener("hashchange", route);
+  Array.prototype.forEach.call($("tabs").children, function(b){
+    b.addEventListener("click", function(){ location.hash = "#"+b.getAttribute("data-route"); });
+  });
+
+  /* ---------------- Chips ---------------- */
+  function buildChips(){
+    var ct=$("chips-tex"); ct.innerHTML="";
+    CFG.texList.forEach(function(t){
+      var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent="Tex "+t;
+      b.addEventListener("click", function(){ $("i-tex").value=t; render(); });
+      ct.appendChild(b);
+    });
+    var cc=$("chips-core"); cc.innerHTML="";
+    CFG.coreList.forEach(function(t){
+      var b=document.createElement("button"); b.type="button"; b.className="chip"; b.textContent=t+" g";
+      b.addEventListener("click", function(){ $("i-core").value=t; $("u-core").value="g"; render(); });
+      cc.appendChild(b);
+    });
+  }
+
+  /* ---------------- Lots table ---------------- */
+  function renderLots(){
+    var tb=$("tbody-lo"); tb.innerHTML="";
+    $("lo-empty").classList.toggle("hidden", LOTS.length>0);
+    LOTS.forEach(function(l,idx){
+      var tr=document.createElement("tr");
+      tr.setAttribute("data-id", l.id);
+      tr.innerHTML =
+        "<td>"+(idx+1)+"</td><td>"+l.t+"</td><td>"+(l.code||"—")+"</td>"+
+        '<td class="num">'+nf(l.grossG,0)+'</td><td class="num">'+nf(l.cones)+'</td>'+
+        '<td class="num">'+nf(l.coreG,1)+'</td><td class="num">'+l.tex+'</td>'+
+        '<td class="num">'+nf(l.netG,0)+'</td>'+
+        '<td class="num">'+nf(l.lenConeMm,0)+'</td><td class="num">'+nf(l.lenTotalMm,0)+'</td>'+
+        '<td><span class="badge '+(l.verdict==="OK"?"ok":(l.verdict==="NG"?"ng":"warn"))+'">'+l.verdict+'</span></td>'+
+        "<td>"+(l.pic||"—")+"</td>"+
+        '<td><button class="btn ghost sm" data-del="'+l.id+'">Xoá</button></td>';
+      tb.appendChild(tr);
+    });
+    Array.prototype.forEach.call(tb.querySelectorAll("[data-del]"), function(b){
+      b.addEventListener("click", function(){
+        var id=b.getAttribute("data-del");
+        LOTS = LOTS.filter(function(x){ return x.id!==id; });
+        addLog("Xoá lô", id); renderLots(); toast("Đã xoá lô "+id);
+      });
+    });
+  }
+
+  function renderLog(){
+    var tb=$("tbody-log"); tb.innerHTML="";
+    $("log-empty").classList.toggle("hidden", LOG.length>0);
+    LOG.forEach(function(l){
+      var tr=document.createElement("tr");
+      tr.innerHTML="<td>"+l.t+"</td><td>"+l.act+"</td><td>"+l.det+"</td>";
+      tb.appendChild(tr);
+    });
+  }
+
+  function renderLinks(){
+    var rows=[
+      ["#/tinh","Màn hình tính (trống)"],
+      ["#/tinh?gross=12.5kg&cones=100&core=22g&tex=27","Màn hình tính, điền sẵn số của lô"],
+      ["#/lo","Danh sách lô đã tính"],
+      ["#/lo/L001","Nhảy tới đúng 1 lô trong danh sách"],
+      ["#/cauhinh","Ngưỡng kiểm soát &amp; nút nhập nhanh"],
+      ["#/ketnoi","Công thức &amp; danh mục deep-link"],
+      ["#/nhatky","Nhật ký thao tác"]
+    ];
+    var tb=$("tbody-links"); tb.innerHTML="";
+    rows.forEach(function(r){
+      var tr=document.createElement("tr");
+      tr.innerHTML='<td><code class="mono">'+r[0]+'</code></td><td>'+r[1]+
+                   '</td><td><button class="btn ghost sm" data-link="'+r[0]+'">Copy</button></td>';
+      tb.appendChild(tr);
+    });
+    Array.prototype.forEach.call(tb.querySelectorAll("[data-link]"), function(b){
+      b.addEventListener("click", function(){
+        copy(location.href.split("#")[0]+b.getAttribute("data-link"));
+      });
+    });
+  }
+
+  function copy(txt){
+    if(navigator.clipboard && navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){ toast("Đã copy"); },function(){ fallback(txt); });
+    } else fallback(txt);
+    function fallback(t){
+      var ta=document.createElement("textarea"); ta.value=t; document.body.appendChild(ta);
+      ta.select(); try{ document.execCommand("copy"); toast("Đã copy"); }catch(e){ toast("Không copy được"); }
+      document.body.removeChild(ta);
+    }
+  }
+
+  function download(name, content, type){
+    var blob=new Blob([content],{type:type||"text/plain;charset=utf-8"});
+    var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download=name;
+    document.body.appendChild(a); a.click(); document.body.removeChild(a);
+    setTimeout(function(){ URL.revokeObjectURL(a.href); },1000);
+  }
+
+  /* ---------------- Actions ---------------- */
+  ["i-gross","i-cones","i-core","i-tex","u-gross","u-core","i-code","i-pic"].forEach(function(id){
+    $(id).addEventListener("input", render);
+    $(id).addEventListener("change", render);
+  });
+
+  $("btn-calc").addEventListener("click", function(){
+    render();
+    if(!LAST){ toast("Còn thiếu số liệu"); return; }
+    $("card-result").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  $("btn-clear").addEventListener("click", function(){
+    ["i-gross","i-cones","i-core","i-tex","i-code","i-pic"].forEach(function(id){ $(id).value=""; });
+    render(); toast("Đã xoá trắng");
+  });
+
+  $("btn-demo").addEventListener("click", function(){
+    $("i-gross").value=12.5; $("u-gross").value="kg";
+    $("i-cones").value=100;
+    $("i-core").value=22; $("u-core").value="g";
+    $("i-tex").value=27;
+    $("i-code").value="MAU-TEX27";
+    render(); toast("Đã điền số mẫu");
+  });
+
+  $("btn-save").addEventListener("click", function(){
+    if(!LAST || LAST.jud.errs.length){ toast("Số liệu chưa hợp lệ"); return; }
+    SEQ++;
+    var id="L"+("00"+SEQ).slice(-3);
+    var r=LAST.res;
+    LOTS.unshift({
+      id:id, t:stamp(), code:LAST.inp.code, pic:LAST.inp.pic,
+      grossG:r.grossG, cones:r.cones, coreG:r.coreG, tex:r.tex,
+      netG:r.netG, netPerConeG:r.netPerConeG,
+      lenConeMm:r.lenConeMm, lenTotalMm:r.lenTotalMm, lenTotalM:r.lenTotalM,
+      verdict:LAST.jud.verdict
+    });
+    addLog("Lưu lô", id+(LAST.inp.code? " · "+LAST.inp.code:"")+" · "+nf(r.lenTotalMm,0)+" mm");
+    renderLots(); toast("Đã lưu "+id);
+  });
+
+  $("btn-copylink").addEventListener("click", function(){ copy(location.href); });
+
+  $("btn-copyresult").addEventListener("click", function(){
+    if(!LAST){ toast("Chưa có kết quả"); return; }
+    var r=LAST.res;
+    copy(
+      (LAST.inp.code? "Lô: "+LAST.inp.code+"\n":"")+
+      "Gross: "+nf(r.grossG,0)+" g | Cuộn: "+nf(r.cones)+" | Lõi: "+nf(r.coreG,1)+" g | Tex: "+r.tex+"\n"+
+      "Net: "+nf(r.netG,0)+" g ("+nf(r.netPerConeG,1)+" g/cuộn)\n"+
+      "Chiều dài 1 cuộn: "+nf(r.lenConeMm,0)+" mm ("+nf(r.lenConeM,1)+" m)\n"+
+      "Tổng cả lô: "+nf(r.lenTotalMm,0)+" mm ("+nf(r.lenTotalM,0)+" m)\n"+
+      "Kết luận: "+LAST.jud.verdict
+    );
+  });
+
+  $("btn-csv").addEventListener("click", function(){
+    if(!LOTS.length){ toast("Chưa có dữ liệu"); return; }
+    var head=["id","thoi_gian","ma_lo","gross_g","so_cuon","loi_g","tex","net_g","net_g_moi_cuon","mm_moi_cuon","mm_tong","m_tong","ket_luan","nguoi_kiem"];
+    var rows=LOTS.map(function(l){
+      return [l.id,l.t,l.code,l.grossG,l.cones,l.coreG,l.tex,
+              l.netG.toFixed(2),l.netPerConeG.toFixed(2),
+              l.lenConeMm.toFixed(0),l.lenTotalMm.toFixed(0),l.lenTotalM.toFixed(1),
+              l.verdict,l.pic].map(function(v){
+        var s=String(v==null?"":v);
+        return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s;
+      }).join(",");
+    });
+    download("chieu_dai_chi_"+stamp().replace(/[: ]/g,"-")+".csv", "﻿"+head.join(",")+"\n"+rows.join("\n"), "text/csv;charset=utf-8");
+    addLog("Xuất CSV", LOTS.length+" lô");
+  });
+
+  $("btn-json").addEventListener("click", function(){
+    download("backup_chi_"+stamp().replace(/[: ]/g,"-")+".json",
+      JSON.stringify({cfg:CFG, lots:LOTS, seq:SEQ}, null, 2), "application/json");
+    addLog("Xuất JSON", LOTS.length+" lô");
+  });
+
+  $("file-json").addEventListener("change", function(e){
+    var f=e.target.files[0]; if(!f) return;
+    var fr=new FileReader();
+    fr.onload=function(){
+      try{
+        var d=JSON.parse(fr.result);
+        if(d.cfg) { CFG=d.cfg; loadCfgToForm(); buildChips(); }
+        if(d.lots){ LOTS=d.lots; SEQ=d.seq||LOTS.length; renderLots(); }
+        addLog("Nạp JSON", f.name); toast("Đã nạp "+(d.lots?d.lots.length:0)+" lô");
+      }catch(err){ toast("File không đọc được"); }
+    };
+    fr.readAsText(f); e.target.value="";
+  });
+
+  $("btn-wipe").addEventListener("click", function(){
+    if(!LOTS.length){ toast("Danh sách đang trống"); return; }
+    var n=LOTS.length; LOTS=[]; SEQ=0; renderLots(); addLog("Xoá hết", n+" lô"); toast("Đã xoá "+n+" lô");
+  });
+
+  function loadCfgToForm(){
+    $("c-texmin").value=CFG.texMin; $("c-texmax").value=CFG.texMax;
+    $("c-corepct").value=CFG.corePct; $("c-netmin").value=CFG.netMin;
+    $("c-texlist").value=CFG.texList.join(", ");
+    $("c-corelist").value=CFG.coreList.join(", ");
+  }
+  function parseList(s){
+    return s.split(",").map(function(x){ return parseFloat(x); }).filter(function(x){ return isFinite(x)&&x>0; });
+  }
+  $("btn-applycfg").addEventListener("click", function(){
+    CFG.texMin=parseFloat($("c-texmin").value)||0;
+    CFG.texMax=parseFloat($("c-texmax").value)||9999;
+    CFG.corePct=parseFloat($("c-corepct").value)||100;
+    CFG.netMin=parseFloat($("c-netmin").value)||0;
+    var tl=parseList($("c-texlist").value), cl=parseList($("c-corelist").value);
+    if(tl.length) CFG.texList=tl;
+    if(cl.length) CFG.coreList=cl;
+    buildChips(); addLog("Sửa cấu hình","Tex "+CFG.texMin+"–"+CFG.texMax+" · lõi ≤"+CFG.corePct+"%");
+    toast("Đã áp dụng"); render();
+  });
+
+  /* ---------------- Boot ---------------- */
+  buildChips(); loadCfgToForm(); renderLots(); renderLog(); renderLinks(); route();
+})();
+</script>
+</body>
+</html>
