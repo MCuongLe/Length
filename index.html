@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Tính chiều dài chỉ (mm) theo Tex — Mastige Factory</title>
+<title>Quy đổi NPL — chỉ (Tex) &amp; vải (gsm) ra mm — Mastige Factory</title>
 <style>
   :root{
     --brand:#005F41;
@@ -146,10 +146,11 @@
 
 <header class="top">
   <div class="wrap">
-    <h1>Tính chiều dài chỉ (mm) theo Tex</h1>
-    <p>Mastige Factory · Hasaki Vietnam — nhập 4 số, ra chiều dài mm</p>
+    <h1>Quy đổi khối lượng ↔ chiều dài NPL</h1>
+    <p>Mastige Factory · Hasaki Vietnam — chỉ theo Tex &amp; vải theo gsm, ra mm</p>
     <nav class="tabs" id="tabs">
-      <button data-route="/tinh" aria-current="page">Tính</button>
+      <button data-route="/tinh" aria-current="page">Chỉ (Tex)</button>
+      <button data-route="/vai">Vải (gsm)</button>
       <button data-route="/lo">Danh sách lô</button>
       <button data-route="/cauhinh">Cấu hình &amp; Rule</button>
       <button data-route="/ketnoi">Công thức &amp; Deep-link</button>
@@ -244,13 +245,109 @@
   </div>
 </section>
 
+<!-- ============ VIEW: VẢI ============ -->
+<section id="view-vai" class="hidden">
+  <div class="card">
+    <h2>Bước 1 — Thông số vải</h2>
+    <p class="sub">Đọc gsm trên phiếu vải / TDS, đo khổ vải thực tế (mép ngoài đến mép ngoài).</p>
+
+    <div class="grid c2">
+      <div>
+        <label class="f" for="f-gsm">1. Định lượng gsm <span class="hint">(g / m²)</span></label>
+        <input id="f-gsm" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 180">
+        <p class="chiplabel" id="lbl-gsm">Gợi ý</p>
+        <div class="chips" id="chips-gsm"></div>
+      </div>
+
+      <div>
+        <label class="f" for="f-width">2. Khổ vải <span class="hint">(cm)</span></label>
+        <input id="f-width" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 160">
+        <p class="chiplabel" id="lbl-width">Gợi ý</p>
+        <div class="chips" id="chips-width"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h2>Bước 2 — Chọn chiều quy đổi</h2>
+    <p class="sub">Bấm 1 trong 2 chiều, rồi nhập con số bạn đang có.</p>
+    <div class="chips" id="f-modes">
+      <button type="button" class="chip" data-mode="g2mm" aria-pressed="true">Có gram → ra mm</button>
+      <button type="button" class="chip" data-mode="mm2g">Có mm → ra gram</button>
+    </div>
+
+    <div style="margin-top:16px">
+      <div id="box-g2mm">
+        <label class="f" for="f-gram">3. Khối lượng vải</label>
+        <div class="inputrow">
+          <input id="f-gram" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 25">
+          <select id="u-gram" class="unit"><option value="kg">kg</option><option value="g">g</option></select>
+        </div>
+      </div>
+      <div id="box-mm2g" class="hidden">
+        <label class="f" for="f-len">3. Chiều dài vải</label>
+        <div class="inputrow">
+          <input id="f-len" type="number" inputmode="decimal" step="any" min="0" placeholder="VD: 50000">
+          <select id="u-len" class="unit"><option value="mm">mm</option><option value="m">m</option><option value="yd">yd</option></select>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid c2" style="margin-top:14px">
+      <div>
+        <label class="f" for="f-code">Mã vải / cây vải / PO <span class="hint">(không bắt buộc)</span></label>
+        <input id="f-code" type="text" placeholder="VD: FB-JER180-BLK / cây 07">
+      </div>
+      <div>
+        <label class="f" for="f-pic">Người kiểm <span class="hint">(không bắt buộc)</span></label>
+        <input id="f-pic" type="text" placeholder="VD: Kho vải - Tuấn">
+      </div>
+    </div>
+
+    <div class="btnbar">
+      <button class="btn ghost sm" id="fbtn-clear">Xoá trắng</button>
+      <button class="btn ghost sm" id="fbtn-demo">Điền số mẫu</button>
+    </div>
+  </div>
+
+  <div class="card" id="fcard-result">
+    <h2>Bước 3 — Kết quả</h2>
+    <p class="sub" id="fresult-sub">Nhập gsm, khổ vải và 1 con số ở bước 2.</p>
+
+    <div id="fresult-body" class="hidden">
+      <div class="hero">
+        <p class="lbl" id="fhero-lbl">KẾT QUẢ</p>
+        <p class="big" id="f-main">—</p>
+        <p class="alt" id="f-alt">—</p>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi"><p class="k">Khối lượng 1 m dài</p><p class="v" id="f-gpm">—</p></div>
+        <div class="kpi"><p class="k">Chiều dài 1 kg vải</p><p class="v" id="f-mkg">—</p></div>
+        <div class="kpi"><p class="k">Diện tích</p><p class="v" id="f-area">—</p></div>
+        <div class="kpi"><p class="k">Khổ vải quy đổi</p><p class="v" id="f-w">—</p></div>
+      </div>
+
+      <div id="f-verdict" style="margin-top:14px"></div>
+      <div id="f-msgs"></div>
+
+      <div class="btnbar">
+        <button class="btn ghost sm" id="fbtn-save">Lưu vào danh sách lô</button>
+        <button class="btn ghost sm" id="fbtn-copylink">Copy deep-link</button>
+        <button class="btn ghost sm" id="fbtn-copyresult">Copy kết quả</button>
+      </div>
+    </div>
+  </div>
+</section>
+
 <!-- ============ VIEW: DANH SÁCH LÔ ============ -->
 <section id="view-lo" class="hidden">
   <div class="card">
-    <h2>Danh sách lô đã tính</h2>
+    <h2>Lô chỉ (Tex)</h2>
     <p class="sub">Mỗi lần bấm “Lưu vào danh sách lô” là 1 bản ghi. Dữ liệu nằm trong phiên làm việc — xuất CSV/JSON để lưu lâu dài.</p>
     <div class="btnbar" style="margin-top:0;margin-bottom:14px">
-      <button class="btn ghost sm" id="btn-csv">Xuất CSV</button>
+      <button class="btn ghost sm" id="btn-csv">Xuất CSV chỉ</button>
+      <button class="btn ghost sm" id="btn-csv-f">Xuất CSV vải</button>
       <button class="btn ghost sm" id="btn-json">Xuất JSON (backup)</button>
       <label class="btn ghost sm" for="file-json" style="cursor:pointer">Nạp lại JSON</label>
       <input id="file-json" type="file" accept=".json" class="hidden">
@@ -266,7 +363,23 @@
         <tbody id="tbody-lo"></tbody>
       </table>
     </div>
-    <div class="empty" id="lo-empty">Chưa có lô nào được lưu.</div>
+    <div class="empty" id="lo-empty">Chưa có lô chỉ nào được lưu.</div>
+  </div>
+
+  <div class="card">
+    <h2>Lô vải (gsm)</h2>
+    <p class="sub">Bản ghi từ màn “Vải (gsm)”.</p>
+    <div class="tablewrap">
+      <table>
+        <thead><tr>
+          <th>#</th><th>Thời gian</th><th>Mã vải</th><th class="num">gsm</th><th class="num">Khổ (cm)</th>
+          <th>Chiều</th><th class="num">Gram</th><th class="num">mm</th><th class="num">m</th>
+          <th class="num">g / m dài</th><th class="num">m²</th><th>Kết luận</th><th>Người kiểm</th><th></th>
+        </tr></thead>
+        <tbody id="tbody-lof"></tbody>
+      </table>
+    </div>
+    <div class="empty" id="lof-empty">Chưa có lô vải nào được lưu.</div>
   </div>
 </section>
 
@@ -291,6 +404,22 @@
       <div>
         <label class="f" for="c-netmin">Cảnh báo khi chỉ tịnh / cuộn &lt; (g)</label>
         <input id="c-netmin" type="number" step="any" value="1">
+      </div>
+      <div>
+        <label class="f" for="c-gsmmin">gsm hợp lệ — tối thiểu</label>
+        <input id="c-gsmmin" type="number" step="any" value="20">
+      </div>
+      <div>
+        <label class="f" for="c-gsmmax">gsm hợp lệ — tối đa</label>
+        <input id="c-gsmmax" type="number" step="any" value="900">
+      </div>
+      <div>
+        <label class="f" for="c-wmin">Khổ vải hợp lệ — tối thiểu (cm)</label>
+        <input id="c-wmin" type="number" step="any" value="20">
+      </div>
+      <div>
+        <label class="f" for="c-wmax">Khổ vải hợp lệ — tối đa (cm)</label>
+        <input id="c-wmax" type="number" step="any" value="330">
       </div>
     </div>
   </div>
@@ -320,6 +449,26 @@
         </div>
         <div class="empty" id="stat-core-empty" style="padding:16px">Chưa có lịch sử — đang hiện danh sách khởi tạo.</div>
       </div>
+      <div>
+        <h2 style="font-size:14px;margin-bottom:8px">gsm đã dùng</h2>
+        <div class="tablewrap">
+          <table style="min-width:0">
+            <thead><tr><th>gsm</th><th class="num">Số lần</th><th>Gần nhất</th><th></th></tr></thead>
+            <tbody id="tbody-stat-gsm"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="stat-gsm-empty" style="padding:16px">Chưa có lịch sử — đang hiện danh sách khởi tạo.</div>
+      </div>
+      <div>
+        <h2 style="font-size:14px;margin-bottom:8px">Khổ vải đã dùng (cm)</h2>
+        <div class="tablewrap">
+          <table style="min-width:0">
+            <thead><tr><th>Khổ (cm)</th><th class="num">Số lần</th><th>Gần nhất</th><th></th></tr></thead>
+            <tbody id="tbody-stat-width"></tbody>
+          </table>
+        </div>
+        <div class="empty" id="stat-width-empty" style="padding:16px">Chưa có lịch sử — đang hiện danh sách khởi tạo.</div>
+      </div>
     </div>
 
     <div class="btnbar">
@@ -337,6 +486,14 @@
         <div>
           <label class="f" for="c-corelist">Khối lượng lõi khởi tạo (g)</label>
           <input id="c-corelist" type="text" value="8, 12, 18, 22, 30, 45">
+        </div>
+        <div>
+          <label class="f" for="c-gsmlist">gsm khởi tạo</label>
+          <input id="c-gsmlist" type="text" value="120, 140, 160, 180, 200, 220, 240, 280">
+        </div>
+        <div>
+          <label class="f" for="c-wlist">Khổ vải khởi tạo (cm)</label>
+          <input id="c-wlist" type="text" value="90, 110, 145, 150, 160, 175, 180, 190">
         </div>
       </div>
     </div>
@@ -361,6 +518,20 @@
   </div>
 
   <div class="card">
+    <h2>Công thức vải (gsm ↔ chiều dài)</h2>
+    <p class="sub">Định nghĩa: <b>gsm = số gam của 1 m² vải</b> (ISO 3801 — mass per unit area).</p>
+    <div class="formula">
+      1. <b>Khổ vải (m)</b> = Khổ (cm) ÷ 100<br>
+      2. <b>Khối lượng 1 m dài (g/m)</b> = gsm × Khổ (m)<br>
+      3. <b>Chiều dài (m)</b> = Khối lượng (g) ÷ (gsm × Khổ m)<br>
+      4. <b>Chiều dài (mm)</b> = Chiều dài (m) × 1.000<br>
+      5. <b>Khối lượng (g)</b> = Chiều dài (m) × gsm × Khổ (m) &nbsp;<i>(chiều nghịch)</i><br>
+      6. <b>Diện tích (m²)</b> = Chiều dài (m) × Khổ (m)
+    </div>
+    <p class="sub" style="margin-top:12px">1 yard = 0,9144 m. Khổ nhập vào là <b>khổ toàn phần</b> theo phiếu vải; nếu cần tính theo khổ hữu dụng (trừ biên) thì nhập khổ đã trừ biên.</p>
+  </div>
+
+  <div class="card">
     <h2>Deep-link — mở thẳng vào từng màn / từng lô</h2>
     <p class="sub">Dán link vào Zalo/email, người nhận mở ra là thấy đúng màn hình, đúng số đã điền.</p>
     <div class="tablewrap">
@@ -382,6 +553,9 @@
           <tr><td>coreWeightG</td><td>Cân 1 lõi rỗng</td><td>≥ 0; tổng lõi ≤ % ngưỡng của gross</td></tr>
           <tr><td>tex</td><td>Nhãn cuộn / TDS nhà cung cấp</td><td>trong khoảng Tex min–max</td></tr>
           <tr><td>lengthTotalMm</td><td>Hệ thống tính</td><td>&gt; 0 thì mới kết luận OK</td></tr>
+          <tr><td>gsm</td><td>Phiếu vải / TDS — gõ tay hoặc chọn gợi ý</td><td>trong dải gsm min–max</td></tr>
+          <tr><td>widthCm</td><td>Đo khổ vải thực tế</td><td>trong dải khổ min–max</td></tr>
+          <tr><td>fabricGram / fabricLengthMm</td><td>1 chiều người dùng nhập, 1 chiều hệ thống tính</td><td>giá trị nhập &gt; 0</td></tr>
         </tbody>
       </table>
     </div>
@@ -419,16 +593,25 @@
 
   /* ---------------- State (in-memory only) ---------------- */
   var CFG = { texMin:5, texMax:200, corePct:60, netMin:1,
-              texList:[18,21,24,27,30,40,60,80,105], coreList:[8,12,18,22,30,45] };
-  var LOTS = [];
+              gsmMin:20, gsmMax:900, wMin:20, wMax:330,
+              texList:[18,21,24,27,30,40,60,80,105], coreList:[8,12,18,22,30,45],
+              gsmList:[120,140,160,180,200,220,240,280],
+              widthList:[90,110,145,150,160,175,180,190] };
+  var LOTS = [];   /* lô chỉ */
+  var LOTS_F = []; /* lô vải */
   var LOG  = [];
   var LAST = null;
+  var FLAST = null;
   var SEQ  = 0;
+  var FSEQ = 0;
+  var FMODE = "g2mm";
   var CHIP_MAX = 6;
+  var KINDS = ["tex","core","gsm","width"];
   /* STATS: tần suất giá trị người dùng thực sự nhập. {"27":{n:5,last:"...",pin:false}} */
-  var STATS = { tex:{}, core:{} };
-  var LAST_COUNTED = { tex:null, core:null };
+  var STATS = { tex:{}, core:{}, gsm:{}, width:{} };
+  var LAST_COUNTED = { tex:null, core:null, gsm:null, width:null };
   var STORE_KEY = "mastige.chi.tex.stats.v1";
+  var YD = 0.9144;
 
   var $ = function(id){ return document.getElementById(id); };
 
@@ -441,10 +624,15 @@
       var raw = window.localStorage.getItem(STORE_KEY);
       if(!raw) return false;
       var d = JSON.parse(raw);
-      if(d && d.stats && d.stats.tex && d.stats.core){ STATS = d.stats; }
+      if(d && d.stats){ STATS = normStats(d.stats); }
       if(d && d.cfg){ for(var k in d.cfg){ if(CFG.hasOwnProperty(k)) CFG[k]=d.cfg[k]; } }
       return true;
     }catch(e){ return false; }
+  }
+
+  /* Bổ khuyết các nhóm còn thiếu khi nạp file/bản lưu cũ */
+  function normStats(s){
+    var out={}; KINDS.forEach(function(k){ out[k] = (s && s[k]) ? s[k] : {}; }); return out;
   }
 
   /* --- Ghi nhận 1 lần dùng giá trị --- */
@@ -595,6 +783,161 @@
     syncUrl(i);
   }
 
+  /* ================= VẢI (gsm) ================= */
+  function fReadInputs(){
+    return {
+      gsm: parseFloat($("f-gsm").value),
+      width: parseFloat($("f-width").value),
+      gram: parseFloat($("f-gram").value),
+      gramUnit: $("u-gram").value,
+      len: parseFloat($("f-len").value),
+      lenUnit: $("u-len").value,
+      mode: FMODE,
+      code: $("f-code").value.trim(),
+      pic: $("f-pic").value.trim()
+    };
+  }
+
+  function fCompute(i){
+    var widthM = i.width/100;
+    var gPerM  = i.gsm * widthM;               /* g cho 1 mét dài */
+    var grams, lenM;
+    if(i.mode==="g2mm"){
+      grams = i.gramUnit==="kg" ? i.gram*1000 : i.gram;
+      lenM  = gPerM>0 ? grams/gPerM : NaN;
+    }else{
+      lenM  = i.lenUnit==="mm" ? i.len/1000 : (i.lenUnit==="yd" ? i.len*YD : i.len);
+      grams = lenM * gPerM;
+    }
+    return {
+      gsm:i.gsm, width:i.width, widthM:widthM, gPerM:gPerM,
+      grams:grams, kg:grams/1000,
+      lenM:lenM, lenMm:lenM*1000, lenYd:lenM/YD,
+      areaM2:lenM*widthM,
+      mPerKg: gPerM>0 ? 1000/gPerM : NaN
+    };
+  }
+
+  function fJudge(r){
+    var errs=[], warns=[];
+    if(!(r.gsm>0))    errs.push("gsm phải lớn hơn 0.");
+    if(!(r.width>0))  errs.push("Khổ vải phải lớn hơn 0.");
+    if(FMODE==="g2mm"){ if(!(r.grams>0)) errs.push("Khối lượng vải phải lớn hơn 0."); }
+    else { if(!(r.lenM>0)) errs.push("Chiều dài vải phải lớn hơn 0."); }
+    if(r.gsm>0 && (r.gsm<CFG.gsmMin || r.gsm>CFG.gsmMax))
+      warns.push("gsm "+r.gsm+" nằm ngoài dải thường dùng ("+CFG.gsmMin+"–"+CFG.gsmMax+"). Xác nhận lại phiếu vải — có thể đang đọc oz/yd² thay vì g/m².");
+    if(r.width>0 && (r.width<CFG.wMin || r.width>CFG.wMax))
+      warns.push("Khổ "+r.width+" cm ngoài dải thường dùng ("+CFG.wMin+"–"+CFG.wMax+" cm). Có thể đang nhập đơn vị inch hoặc mét.");
+    return {errs:errs, warns:warns, verdict: errs.length? "NG" : (warns.length? "CẢNH BÁO":"OK")};
+  }
+
+  function fRender(){
+    var i = fReadInputs();
+    var need = i.mode==="g2mm" ? isFinite(i.gram) : isFinite(i.len);
+    var body=$("fresult-body"), sub=$("fresult-sub");
+    if(!(isFinite(i.gsm) && isFinite(i.width) && need)){
+      body.classList.add("hidden");
+      sub.textContent="Nhập gsm, khổ vải và 1 con số ở bước 2.";
+      FLAST=null; return;
+    }
+    var r=fCompute(i), j=fJudge(r);
+    FLAST={inp:i, res:r, jud:j};
+    body.classList.remove("hidden");
+    sub.textContent = (i.code? i.code+" · ":"") + "gsm "+i.gsm+" · khổ "+i.width+" cm";
+
+    if(j.errs.length){
+      $("fhero-lbl").textContent="KẾT QUẢ";
+      $("f-main").textContent="Không tính được";
+      $("f-alt").textContent="Sửa lại số liệu bên trên.";
+      ["f-gpm","f-mkg","f-area","f-w"].forEach(function(id){ $(id).textContent="—"; });
+    }else if(i.mode==="g2mm"){
+      $("fhero-lbl").textContent="CHIỀU DÀI VẢI";
+      $("f-main").innerHTML=nf(r.lenMm,0)+'<small>mm</small>';
+      $("f-alt").textContent="= "+nf(r.lenM,2)+" m  =  "+nf(r.lenYd,2)+" yd   (từ "+nf(r.grams,0)+" g)";
+    }else{
+      $("fhero-lbl").textContent="KHỐI LƯỢNG VẢI";
+      $("f-main").innerHTML=nf(r.grams,0)+'<small>g</small>';
+      $("f-alt").textContent="= "+nf(r.kg,3)+" kg   (từ "+nf(r.lenMm,0)+" mm = "+nf(r.lenM,2)+" m)";
+    }
+    if(!j.errs.length){
+      $("f-gpm").textContent  = nf(r.gPerM,1)+" g/m";
+      $("f-mkg").textContent  = nf(r.mPerKg,2)+" m/kg";
+      $("f-area").textContent = nf(r.areaM2,2)+" m²";
+      $("f-w").textContent    = nf(r.widthM,3)+" m";
+    }
+    var cls=j.verdict==="OK"?"ok":(j.verdict==="NG"?"ng":"warn");
+    $("f-verdict").innerHTML='<span class="badge '+cls+'">Kết luận: '+j.verdict+'</span>';
+    var html="";
+    if(j.errs.length)  html+='<div class="msg ng"><b>Cần sửa:</b><ul><li>'+j.errs.join("</li><li>")+'</li></ul></div>';
+    if(j.warns.length) html+='<div class="msg warn"><b>Nên kiểm tra lại:</b><ul><li>'+j.warns.join("</li><li>")+'</li></ul></div>';
+    if(!j.errs.length && !j.warns.length) html+='<div class="msg ok">Số liệu hợp lệ, kết quả dùng được để nhập kho / đối chiếu định mức vải.</div>';
+    $("f-msgs").innerHTML=html;
+    $("fbtn-save").disabled = j.errs.length>0;
+    fSyncUrl(i);
+  }
+
+  function fSyncUrl(i){
+    var p=[];
+    if(isFinite(i.gsm))   p.push("gsm="+i.gsm);
+    if(isFinite(i.width)) p.push("kho="+i.width);
+    p.push("mode="+i.mode);
+    if(i.mode==="g2mm" && isFinite(i.gram)) p.push("gram="+i.gram+i.gramUnit);
+    if(i.mode==="mm2g"  && isFinite(i.len))  p.push("dai="+i.len+i.lenUnit);
+    if(i.code) p.push("code="+encodeURIComponent(i.code));
+    var h="#/vai"+(p.length? "?"+p.join("&"):"");
+    if(location.hash!==h) history.replaceState(null,"",h);
+  }
+
+  function fApplyQuery(q){
+    function num(v){ return parseFloat(String(v).replace(/[^0-9.\-]/g,"")); }
+    if(q.gsm)  $("f-gsm").value=num(q.gsm);
+    if(q.kho)  $("f-width").value=num(q.kho);
+    if(q.mode==="mm2g"||q.mode==="g2mm") setMode(q.mode, true);
+    if(q.gram){ $("f-gram").value=num(q.gram); $("u-gram").value=/kg/i.test(q.gram)?"kg":"g"; }
+    if(q.dai){
+      $("f-len").value=num(q.dai);
+      $("u-len").value = /yd/i.test(q.dai)?"yd":(/mm/i.test(q.dai)?"mm":"m");
+    }
+    if(q.code) $("f-code").value=q.code;
+  }
+
+  function setMode(m, silent){
+    FMODE=m;
+    Array.prototype.forEach.call($("f-modes").children, function(b){
+      if(b.getAttribute("data-mode")===m) b.setAttribute("aria-pressed","true");
+      else b.removeAttribute("aria-pressed");
+    });
+    $("box-g2mm").classList.toggle("hidden", m!=="g2mm");
+    $("box-mm2g").classList.toggle("hidden", m!=="mm2g");
+    if(!silent) fRender();
+  }
+
+  function renderLotsF(){
+    var tb=$("tbody-lof"); tb.innerHTML="";
+    $("lof-empty").classList.toggle("hidden", LOTS_F.length>0);
+    LOTS_F.forEach(function(l,idx){
+      var tr=document.createElement("tr");
+      tr.setAttribute("data-id", l.id);
+      tr.innerHTML="<td>"+(idx+1)+"</td><td>"+l.t+"</td><td>"+(l.code||"—")+"</td>"+
+        '<td class="num">'+l.gsm+'</td><td class="num">'+l.width+'</td>'+
+        "<td>"+(l.mode==="g2mm"?"g → mm":"mm → g")+"</td>"+
+        '<td class="num">'+nf(l.grams,0)+'</td><td class="num">'+nf(l.lenMm,0)+'</td>'+
+        '<td class="num">'+nf(l.lenM,2)+'</td><td class="num">'+nf(l.gPerM,1)+'</td>'+
+        '<td class="num">'+nf(l.areaM2,2)+'</td>'+
+        '<td><span class="badge '+(l.verdict==="OK"?"ok":(l.verdict==="NG"?"ng":"warn"))+'">'+l.verdict+'</span></td>'+
+        "<td>"+(l.pic||"—")+"</td>"+
+        '<td><button class="btn ghost sm" data-delf="'+l.id+'">Xoá</button></td>';
+      tb.appendChild(tr);
+    });
+    Array.prototype.forEach.call(tb.querySelectorAll("[data-delf]"), function(b){
+      b.addEventListener("click", function(){
+        var id=b.getAttribute("data-delf");
+        LOTS_F=LOTS_F.filter(function(x){ return x.id!==id; });
+        addLog("Xoá lô vải", id); renderLotsF(); toast("Đã xoá "+id);
+      });
+    });
+  }
+
   /* ---------------- Deep-link ---------------- */
   function syncUrl(i){
     var p=[];
@@ -625,25 +968,29 @@
     if(q.code){  $("i-code").value=q.code; }
   }
 
-  var VIEWS = ["tinh","lo","cauhinh","ketnoi","nhatky"];
+  var VIEWS = ["tinh","vai","lo","cauhinh","ketnoi","nhatky"];
   function route(){
     var r = parseHash();
     var seg = r.path.split("/").filter(Boolean);
     var name = seg[0]||"tinh";
     if(VIEWS.indexOf(name)<0) name="tinh";
     if(name==="tinh") applyQuery(r.q);
+    if(name==="vai")  fApplyQuery(r.q);
     VIEWS.forEach(function(v){ $("view-"+v).classList.toggle("hidden", v!==name); });
     Array.prototype.forEach.call($("tabs").children, function(b){
       if(b.getAttribute("data-route")==="/"+name) b.setAttribute("aria-current","page");
       else b.removeAttribute("aria-current");
     });
-    $("sticky").classList.toggle("hidden", name!=="tinh");
-    document.body.style.paddingBottom = name==="tinh" ? "96px" : "24px";
+    var calcView = (name==="tinh"||name==="vai");
+    $("sticky").classList.toggle("hidden", !calcView);
+    $("btn-calc").textContent = name==="vai" ? "Quy đổi vải" : "Tính chiều dài (mm)";
+    document.body.style.paddingBottom = calcView ? "96px" : "24px";
     if(name==="lo" && seg[1]){
       var row=document.querySelector('tr[data-id="'+seg[1]+'"]');
       if(row){ row.style.background="#FFF7D6"; row.scrollIntoView({block:"center"}); }
     }
     if(name==="tinh") render();
+    if(name==="vai")  fRender();
     window.scrollTo(0,0);
   }
   window.addEventListener("hashchange", route);
@@ -661,6 +1008,14 @@
       $("i-core").value=v; $("u-core").value="g";
     }, function(v){ return v+" g"; });
 
+    fill("gsm", ranked("gsm", CFG.gsmList), $("chips-gsm"), $("lbl-gsm"), function(v){
+      $("f-gsm").value=v;
+    }, function(v){ return v+" gsm"; });
+
+    fill("width", ranked("width", CFG.widthList), $("chips-width"), $("lbl-width"), function(v){
+      $("f-width").value=v;
+    }, function(v){ return v+" cm"; });
+
     function fill(kind, list, box, lbl, apply, label){
       box.innerHTML="";
       var anyLearned=false;
@@ -669,7 +1024,10 @@
         b.className="chip"+(it.learned?" learned":"")+(it.pin?" pinned":"");
         b.innerHTML = label(it.v) + (it.n>0 ? '<span class="n">'+it.n+'×</span>' : '');
         b.title = it.n>0 ? ("Bạn đã dùng "+it.n+" lần, gần nhất "+it.last) : "Giá trị khởi tạo";
-        b.addEventListener("click", function(){ apply(it.v); render(); });
+        b.addEventListener("click", function(){
+          apply(it.v);
+          if(kind==="gsm"||kind==="width") fRender(); else render();
+        });
         box.appendChild(b);
         if(it.learned) anyLearned=true;
       });
@@ -678,7 +1036,7 @@
   }
 
   function renderStats(){
-    ["tex","core"].forEach(function(kind){
+    KINDS.forEach(function(kind){
       var tb=$("tbody-stat-"+kind); tb.innerHTML="";
       var keys=Object.keys(STATS[kind]);
       $("stat-"+kind+"-empty").classList.toggle("hidden", keys.length>0);
@@ -748,10 +1106,14 @@
 
   function renderLinks(){
     var rows=[
-      ["#/tinh","Màn hình tính (trống)"],
-      ["#/tinh?gross=12.5kg&cones=100&core=22g&tex=27","Màn hình tính, điền sẵn số của lô"],
-      ["#/lo","Danh sách lô đã tính"],
-      ["#/lo/L001","Nhảy tới đúng 1 lô trong danh sách"],
+      ["#/tinh","Màn hình tính chỉ (trống)"],
+      ["#/tinh?gross=12.5kg&cones=100&core=22g&tex=27","Màn tính chỉ, điền sẵn số của lô"],
+      ["#/vai","Màn hình quy đổi vải (trống)"],
+      ["#/vai?gsm=180&kho=160&mode=g2mm&gram=25kg","Vải: 25 kg gsm 180 khổ 160 → ra mm"],
+      ["#/vai?gsm=180&kho=160&mode=mm2g&dai=50000mm","Vải: 50.000 mm → ra gram"],
+      ["#/lo","Danh sách lô (chỉ + vải)"],
+      ["#/lo/L001","Nhảy tới đúng 1 lô chỉ"],
+      ["#/lo/V001","Nhảy tới đúng 1 lô vải"],
       ["#/cauhinh","Ngưỡng kiểm soát &amp; nút nhập nhanh"],
       ["#/ketnoi","Công thức &amp; danh mục deep-link"],
       ["#/nhatky","Nhật ký thao tác"]
@@ -794,15 +1156,92 @@
     $(id).addEventListener("change", render);
   });
 
+  ["f-gsm","f-width","f-gram","u-gram","f-len","u-len","f-code","f-pic"].forEach(function(id){
+    $(id).addEventListener("input", fRender);
+    $(id).addEventListener("change", fRender);
+  });
+  Array.prototype.forEach.call($("f-modes").children, function(b){
+    b.addEventListener("click", function(){ setMode(b.getAttribute("data-mode")); });
+  });
+
   $("btn-calc").addEventListener("click", function(){
+    if(!$("view-vai").classList.contains("hidden")){
+      fRender();
+      if(!FLAST){ toast("Còn thiếu số liệu"); return; }
+      if(FLAST.jud.verdict==="OK"){
+        bumpOnCalc("gsm", FLAST.res.gsm);
+        bumpOnCalc("width", FLAST.res.width);
+        buildChips(); renderStats();
+      }
+      $("fcard-result").scrollIntoView({behavior:"smooth", block:"start"});
+      return;
+    }
     render();
     if(!LAST){ toast("Còn thiếu số liệu"); return; }
-    if(!LAST.jud.errs.length){
+    if(LAST.jud.verdict==="OK"){
       bumpOnCalc("tex", LAST.res.tex);
       bumpOnCalc("core", LAST.res.coreG);
       buildChips(); renderStats();
     }
     $("card-result").scrollIntoView({behavior:"smooth", block:"start"});
+  });
+
+  $("fbtn-clear").addEventListener("click", function(){
+    ["f-gsm","f-width","f-gram","f-len","f-code","f-pic"].forEach(function(id){ $(id).value=""; });
+    fRender(); toast("Đã xoá trắng");
+  });
+
+  $("fbtn-demo").addEventListener("click", function(){
+    $("f-gsm").value=180; $("f-width").value=160;
+    setMode("g2mm", true);
+    $("f-gram").value=25; $("u-gram").value="kg";
+    $("f-code").value="MAU-JER180";
+    fRender(); toast("Đã điền số mẫu");
+  });
+
+  $("fbtn-save").addEventListener("click", function(){
+    if(!FLAST || FLAST.jud.errs.length){ toast("Số liệu chưa hợp lệ"); return; }
+    FSEQ++;
+    var id="V"+("00"+FSEQ).slice(-3);
+    var r=FLAST.res;
+    LOTS_F.unshift({
+      id:id, t:stamp(), code:FLAST.inp.code, pic:FLAST.inp.pic, mode:FLAST.inp.mode,
+      gsm:r.gsm, width:r.width, grams:r.grams, kg:r.kg,
+      lenMm:r.lenMm, lenM:r.lenM, lenYd:r.lenYd, gPerM:r.gPerM, areaM2:r.areaM2,
+      verdict:FLAST.jud.verdict
+    });
+    if(FLAST.jud.verdict==="OK"){ bumpOnCalc("gsm", r.gsm); bumpOnCalc("width", r.width); }
+    LAST_COUNTED.gsm=null; LAST_COUNTED.width=null;
+    buildChips(); renderStats();
+    addLog("Lưu lô vải", id+(FLAST.inp.code? " · "+FLAST.inp.code:"")+" · "+nf(r.lenMm,0)+" mm / "+nf(r.grams,0)+" g");
+    renderLotsF(); toast("Đã lưu "+id);
+  });
+
+  $("fbtn-copylink").addEventListener("click", function(){ copy(location.href); });
+
+  $("fbtn-copyresult").addEventListener("click", function(){
+    if(!FLAST){ toast("Chưa có kết quả"); return; }
+    var r=FLAST.res;
+    copy((FLAST.inp.code? "Vải: "+FLAST.inp.code+"\n":"")+
+      "gsm: "+r.gsm+" | Khổ: "+r.width+" cm | g/m dài: "+nf(r.gPerM,1)+"\n"+
+      "Khối lượng: "+nf(r.grams,0)+" g ("+nf(r.kg,3)+" kg)\n"+
+      "Chiều dài: "+nf(r.lenMm,0)+" mm = "+nf(r.lenM,2)+" m = "+nf(r.lenYd,2)+" yd\n"+
+      "Diện tích: "+nf(r.areaM2,2)+" m²\nKết luận: "+FLAST.jud.verdict);
+  });
+
+  $("btn-csv-f").addEventListener("click", function(){
+    if(!LOTS_F.length){ toast("Chưa có lô vải"); return; }
+    var head=["id","thoi_gian","ma_vai","gsm","kho_cm","chieu","gram","kg","mm","m","yd","g_moi_m_dai","m2","ket_luan","nguoi_kiem"];
+    var rows=LOTS_F.map(function(l){
+      return [l.id,l.t,l.code,l.gsm,l.width,(l.mode==="g2mm"?"g->mm":"mm->g"),
+              l.grams.toFixed(1),l.kg.toFixed(3),l.lenMm.toFixed(0),l.lenM.toFixed(3),l.lenYd.toFixed(3),
+              l.gPerM.toFixed(2),l.areaM2.toFixed(3),l.verdict,l.pic].map(function(v){
+        var s=String(v==null?"":v);
+        return /[",\n]/.test(s)? '"'+s.replace(/"/g,'""')+'"' : s;
+      }).join(",");
+    });
+    download("chieu_dai_vai_"+stamp().replace(/[: ]/g,"-")+".csv", "﻿"+head.join(",")+"\n"+rows.join("\n"), "text/csv;charset=utf-8");
+    addLog("Xuất CSV vải", LOTS_F.length+" lô");
   });
 
   $("btn-clear").addEventListener("click", function(){
@@ -831,9 +1270,8 @@
       lenConeMm:r.lenConeMm, lenTotalMm:r.lenTotalMm, lenTotalM:r.lenTotalM,
       verdict:LAST.jud.verdict
     });
-    /* Đếm 1 lần cho mỗi lô: nếu đã đếm ở bước bấm Tính thì không đếm lại */
-    bumpOnCalc("tex", r.tex);
-    bumpOnCalc("core", r.coreG);
+    /* Chỉ học từ số liệu OK; đếm 1 lần cho mỗi lô */
+    if(LAST.jud.verdict==="OK"){ bumpOnCalc("tex", r.tex); bumpOnCalc("core", r.coreG); }
     LAST_COUNTED.tex=null; LAST_COUNTED.core=null;
     buildChips(); renderStats();
     addLog("Lưu lô", id+(LAST.inp.code? " · "+LAST.inp.code:"")+" · "+nf(r.lenTotalMm,0)+" mm");
@@ -872,9 +1310,9 @@
   });
 
   $("btn-json").addEventListener("click", function(){
-    download("backup_chi_"+stamp().replace(/[: ]/g,"-")+".json",
-      JSON.stringify({cfg:CFG, lots:LOTS, seq:SEQ, stats:STATS}, null, 2), "application/json");
-    addLog("Xuất JSON", LOTS.length+" lô + lịch sử gợi ý");
+    download("backup_chi_vai_"+stamp().replace(/[: ]/g,"-")+".json",
+      JSON.stringify({cfg:CFG, lots:LOTS, seq:SEQ, lotsF:LOTS_F, seqF:FSEQ, stats:STATS}, null, 2), "application/json");
+    addLog("Xuất JSON", LOTS.length+" lô chỉ + "+LOTS_F.length+" lô vải + lịch sử gợi ý");
   });
 
   $("file-json").addEventListener("change", function(e){
@@ -883,26 +1321,34 @@
     fr.onload=function(){
       try{
         var d=JSON.parse(fr.result);
-        if(d.cfg) { CFG=d.cfg; loadCfgToForm(); }
-        if(d.stats && d.stats.tex && d.stats.core){ STATS=d.stats; }
+        if(d.cfg) { for(var k in d.cfg){ if(CFG.hasOwnProperty(k)) CFG[k]=d.cfg[k]; } loadCfgToForm(); }
+        if(d.stats){ STATS=normStats(d.stats); }
         if(d.lots){ LOTS=d.lots; SEQ=d.seq||LOTS.length; renderLots(); }
+        if(d.lotsF){ LOTS_F=d.lotsF; FSEQ=d.seqF||LOTS_F.length; renderLotsF(); }
         saveStats(); buildChips(); renderStats();
-        addLog("Nạp JSON", f.name); toast("Đã nạp "+(d.lots?d.lots.length:0)+" lô");
+        addLog("Nạp JSON", f.name);
+        toast("Đã nạp "+(d.lots?d.lots.length:0)+" lô chỉ, "+(d.lotsF?d.lotsF.length:0)+" lô vải");
       }catch(err){ toast("File không đọc được"); }
     };
     fr.readAsText(f); e.target.value="";
   });
 
   $("btn-wipe").addEventListener("click", function(){
-    if(!LOTS.length){ toast("Danh sách đang trống"); return; }
-    var n=LOTS.length; LOTS=[]; SEQ=0; renderLots(); addLog("Xoá hết", n+" lô"); toast("Đã xoá "+n+" lô");
+    var n=LOTS.length+LOTS_F.length;
+    if(!n){ toast("Danh sách đang trống"); return; }
+    LOTS=[]; SEQ=0; LOTS_F=[]; FSEQ=0; renderLots(); renderLotsF();
+    addLog("Xoá hết", n+" lô"); toast("Đã xoá "+n+" lô");
   });
 
   function loadCfgToForm(){
     $("c-texmin").value=CFG.texMin; $("c-texmax").value=CFG.texMax;
     $("c-corepct").value=CFG.corePct; $("c-netmin").value=CFG.netMin;
+    $("c-gsmmin").value=CFG.gsmMin; $("c-gsmmax").value=CFG.gsmMax;
+    $("c-wmin").value=CFG.wMin; $("c-wmax").value=CFG.wMax;
     $("c-texlist").value=CFG.texList.join(", ");
     $("c-corelist").value=CFG.coreList.join(", ");
+    $("c-gsmlist").value=CFG.gsmList.join(", ");
+    $("c-wlist").value=CFG.widthList.join(", ");
   }
   function parseList(s){
     return s.split(",").map(function(x){ return parseFloat(x); }).filter(function(x){ return isFinite(x)&&x>0; });
@@ -912,12 +1358,20 @@
     CFG.texMax=parseFloat($("c-texmax").value)||9999;
     CFG.corePct=parseFloat($("c-corepct").value)||100;
     CFG.netMin=parseFloat($("c-netmin").value)||0;
+    CFG.gsmMin=parseFloat($("c-gsmmin").value)||0;
+    CFG.gsmMax=parseFloat($("c-gsmmax").value)||9999;
+    CFG.wMin=parseFloat($("c-wmin").value)||0;
+    CFG.wMax=parseFloat($("c-wmax").value)||9999;
     var tl=parseList($("c-texlist").value), cl=parseList($("c-corelist").value);
+    var gl=parseList($("c-gsmlist").value), wl=parseList($("c-wlist").value);
     if(tl.length) CFG.texList=tl;
     if(cl.length) CFG.coreList=cl;
+    if(gl.length) CFG.gsmList=gl;
+    if(wl.length) CFG.widthList=wl;
     saveStats();
-    buildChips(); addLog("Sửa cấu hình","Tex "+CFG.texMin+"–"+CFG.texMax+" · lõi ≤"+CFG.corePct+"%");
-    toast("Đã áp dụng"); render();
+    buildChips();
+    addLog("Sửa cấu hình","Tex "+CFG.texMin+"–"+CFG.texMax+" · lõi ≤"+CFG.corePct+"% · gsm "+CFG.gsmMin+"–"+CFG.gsmMax+" · khổ "+CFG.wMin+"–"+CFG.wMax+" cm");
+    toast("Đã áp dụng"); render(); fRender();
   });
 
   $("btn-toggleseed").addEventListener("click", function(){
@@ -925,16 +1379,17 @@
   });
 
   $("btn-resetstats").addEventListener("click", function(){
-    var n=Object.keys(STATS.tex).length+Object.keys(STATS.core).length;
+    var n=0; KINDS.forEach(function(k){ n+=Object.keys(STATS[k]).length; });
     if(!n){ toast("Chưa có lịch sử"); return; }
-    STATS={tex:{},core:{}}; LAST_COUNTED={tex:null,core:null};
+    STATS=normStats(null); LAST_COUNTED={tex:null,core:null,gsm:null,width:null};
     saveStats(); buildChips(); renderStats();
     addLog("Xoá lịch sử gợi ý", n+" giá trị"); toast("Đã xoá lịch sử gợi ý");
   });
 
   /* ---------------- Boot ---------------- */
   loadStats();
-  buildChips(); loadCfgToForm(); renderStats(); renderLots(); renderLog(); renderLinks(); route();
+  buildChips(); loadCfgToForm(); renderStats();
+  renderLots(); renderLotsF(); renderLog(); renderLinks(); setMode(FMODE, true); route();
 })();
 </script>
 </body>
